@@ -3,7 +3,7 @@ JRequest.NET is a powerful library which allows applications to call web APIs us
 ## Benefits and Features
 * Abstracts the complexity of calling web APIs from your .NET code.
 * Supports HTTP and FTP web requests.
-* Allows Request chaining (explained).
+* Allows Request dependency.
 * Converts XML responses to JSON or JSON to XML.
 * Lightweight and simple to use.
 * Can be referenced from all .NET implementations, such as .NET Framework, .NET Core and Xamarin.
@@ -87,15 +87,14 @@ PM> Install-Package JRequest.NET -Version 1.4.1
 | `Ordinal` | number | false | 0 | Orders the 
 | `Configuration` | object | false | null | configuration object | It can be used to pass additional settings to the engine. |
 | `Output` | object | false | null | Output object | Provides properties for output settings. |
-| `Type` | string | false | The API response's content type | JSON, XML | Used to specify the convert to type. Output conversion only works converting JSON file to XML or viceversa.
+| `Type` | string | false | The API response's content type | JSON, XML | Used to specify the type of file to convert the response data to. Output conversion only supports converting JSON file to XML or viceversa.
 | `Ordinal` | number | false | 0 | any number | Determines the order of requests to be executed first. |
 ---
 #### Examples 1
-Sending a **GET** request to [JSONPlaceholder](https://jsonplaceholder.typicode.com) web API.
+Sending a simple **GET** request to [JSONPlaceholder](https://jsonplaceholder.typicode.com) web API.
 
 ```
 using System;
-using System.IO;
 using JRequest.Net;
 
 static void Main(string[] args)
@@ -133,17 +132,16 @@ static void Main(string[] args)
 
 ---
 #### Examples 2
-Sending a **POST** request to [RestTestTest](https://resttesttest.com/#) web API.
+Sending a simple **POST** request to [RestTestTest](https://resttesttest.com/#) web API.
 
 ```
 using System;
-using System.IO;
 using JRequest.Net;
 
 static void Main(string[] args)
 {
   //JRequest JSON string
-string json = @"{
+  string json = @"{
           'protocol': 'https',
           'name': 'Rest Test',
           'requests': [
@@ -176,13 +174,11 @@ string json = @"{
 ![post_test](https://user-images.githubusercontent.com/39979029/41504777-c925a5d4-71c7-11e8-8310-6c7198dd0c7d.png)
 
 ---
----
 #### Examples 3
-Output Example 1 JSON response to XML
+**Converting** response content (JSON into XML).
 
 ```
 using System;
-using System.IO;
 using JRequest.Net;
 
 static void Main(string[] args)
@@ -224,11 +220,59 @@ static void Main(string[] args)
 ![jsontoxml](https://user-images.githubusercontent.com/39979029/41504873-807d989e-71c9-11e8-9ebb-5709bb1c86b5.png)
 
 ---
-### Request Chaining
-Request chaining is when one or more requests depend on another one or more requests. Suppose we need to send a request to a specific endpoint which requires an access token to authenticate the request. In order to get the access token we need to send another request to a different endpoint with our credentials. 
+---
+#### Examples 4
+Sending **FTP** request to [test.rebex.net](http://test.rebex.net/) server.
 
-#### Example 4
-In this example we are sending two different request to two different web APIs. The first API returns the current location where the request has been sent and the second API returns the current weather data for the location we pass to it.
+```
+using System;
+using JRequest.Net;
+
+static void Main(string[] args)
+{
+  //JRequest JSON string
+ var json = @"
+        {
+          'protocol': 'ftp',
+          'name': 'Rebex FTP Test',
+          'requests': [
+            {
+              'key': 'readmeTxt',
+              'url': 'ftp://test.rebex.net',
+              'authorization': {
+                'username': 'demo',
+                'password': 'password'
+              },
+              'filepath': '/',
+              'filetype': 'txt'
+            }
+          ]
+        }";
+
+  var jRequest = new JRequestService(json).Run(); //returns a Jrequest object
+
+  Console.WriteLine($"Name: {jRequest.Name}");
+  foreach (var request in jRequest.Requests)
+  {
+      Console.WriteLine($"Request Key: {request.Key}");
+      Console.WriteLine($"Status: {request.Response.Status}");
+      Console.WriteLine("Response:");
+      Console.WriteLine(request.Response.Content);
+  }
+
+  Console.Read();
+}
+
+```
+#### output
+
+![ftptest](https://user-images.githubusercontent.com/39979029/41505478-47048410-71d8-11e8-9579-e27213aad2cc.png)
+---
+### Request Dependency
+Request dependency is when a request depends on another request to send a complete or valid request to a web API. Suppose we need to call [OpenWeatherMap](https://openweathermap.org/) web API from our code to find the current location's weather forecast. Based on the web API's specification, the URL that we need to send the request looks like this `api.openweathermap.org/data/2.5/weather?q={city name},{country code}`, where `{city name}` is the name of the current location's city and `{country code}` is a two letter country code. In order to find the inforamtion about the current location and replace the varibales `{city name}` and `{country code}`, we use another web API [IP Geolocation API](http://ip-api.com/docs/) and find the values we need from the response data. In above scenario, we can say our weather forecast request depends on the request that returns the current location.
+#### Example 5
+In this example we are sending two different request to two different API endpoints. The first API request returns the current weather forecast for the specified city whereas the second request returns the current location.  
+**Note** The order of execution (the first request to be called) is determined by the `ordinal` property. Therefore, request \"CurrentLocation\" will be the first one to be called.
 ```
 using System;
 using System.IO;
@@ -279,4 +323,6 @@ static void Main(string[] args)
 ![weatherforecast](https://user-images.githubusercontent.com/39979029/41505123-a0d6aff8-71cf-11e8-8275-ef5962fc7468.png)
 
 ---
+
+### JRequest Variable Interpolation
 ### Cookies
