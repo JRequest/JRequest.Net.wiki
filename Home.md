@@ -22,7 +22,6 @@ PM> Install-Package JRequest.NET -Version 1.4.1
   'type': 'object',
   'properties':
    {
-    'protocol': {'type':'string'},
     'name': {'type':'string'},
     'requests': {
         'type': 'array',
@@ -71,7 +70,6 @@ PM> Install-Package JRequest.NET -Version 1.4.1
 
 | Property | Value Type | Mandatory |	Default Value |	Allowed Values | Description |
 | -------- | ---- | --------- | ------------- | ----------------- | -------- |
-| `Protocol` |	string |	true |	HTTP |	HTTP(s) ,FTP | The type of protocol that is used in the internet.
 | `Name` | string |	false | JRequest.Net | any string | The name of the root JRequest object.
 | `Requests` | array |	true |	Null | Can be any number of HTTP(S) or FTP request objects. | We can add any number of request objects in `Requests` array by assigning a unique key to each request.
 | `Key` | string | true | null | any string | Used to uniquely identify a request. Duplicate keys are not allowed.
@@ -101,7 +99,6 @@ static void Main(string[] args)
 {
   //JRequest JSON string
   string json = @"{
-            'protocol': 'https',
             'name': 'JsonPlaceholder',
             'requests': [
               {
@@ -142,7 +139,6 @@ static void Main(string[] args)
 {
   //JRequest JSON string
   string json = @"{
-          'protocol': 'https',
           'name': 'Rest Test',
           'requests': [
             {
@@ -185,7 +181,6 @@ static void Main(string[] args)
 {
   //JRequest JSON string
   string json = @"{
-            'protocol': 'https',
             'name': 'JsonPlaceholder',
             'requests': [
               {
@@ -233,7 +228,6 @@ static void Main(string[] args)
   //JRequest JSON string
  var json = @"
         {
-          'protocol': 'ftp',
           'name': 'Rebex FTP Test',
           'requests': [
             {
@@ -283,7 +277,6 @@ static void Main(string[] args)
   //JRequest JSON string
   var json = @"
               { 
-                'protocol': 'http', 
                 'name': 'WeatherForecast', 
                 'requests': [
                     {
@@ -325,15 +318,15 @@ static void Main(string[] args)
 ---
 
 ### JRequest Variable Interpolation
-#### Syntax `{ReqestKey.Field.ValuePath}`
-`RequestKey`: Tells the engine from which request's response should start searching for the value.   
-`Field`: Tells the engine in what part of the response object could the value be found. Field values should be one of the following \[boby | headers | cookies\].  
-`body` : response body part.  
-`headers` : response headers collection.  
-`cookies` : response cookies.  
+#### Syntax `{ReqestKey.Field.Key}`
+`RequestKey`: The request where the value can be found from its response.   
+`Field`: The specific location of the response object where the data resides. Field values can be one of the following \[boby | headers | cookies\].  
+`body` : the response body part.  
+`headers` : the response headers collection.  
+`cookies` : the response cookies.  
 
-`ValuePath`: Tells the engine the key where to fetch the value from.  
-Let's take a look at one of the variable interpolation from the above example `{currentlocation.body.city}`. The first part **\"currentlocation\"** is the request key where we want to find the value from the its response. The second part **\"body\"** tells the engine the specific field where the data resides. And the third part **\"city\"** is the key of the value that we want to replace the entire interpolation with.
+`RequestKey`: Directs the JRequest engine to look for the value in the specified request's response.  
+Let's take a look at one of the variable interpolation used from the above example `{currentlocation.body.city}`. The first part **\"currentlocation\"** is the request where we are looking for the key to find the value from its response data. The second part **\"body\"** tells the engine the specific field where the data resides. And the third part **\"city\"** is a key which is used to find the value from the response body. We can use variable interpolation inside the URL, headers, parameters and body of the request object. One of the best scenario where we like to use variable interpolation is in Request Authorization. Many web APIs require an access token in the request's Authorization header in order to access resources. One of the common way of getting an access token is by sending a request to an authentication API with user credentials and once authorizaed, the API returns a response with the access token.
 
 ---
 ### Cookies
